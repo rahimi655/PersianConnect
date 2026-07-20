@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PersianConnect - Interpreter Portal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen active">
+      <div class="login-container">
+        <div class="logo">
+          <h1>🎤 PersianConnect</h1>
+          <p>Interpreter Portal</p>
+        </div>
+        <form id="interpreterLoginForm">
+          <div class="form-group">
+            <label for="interpreterName">Your Name</label>
+            <input type="text" id="interpreterName" required placeholder="Enter your name">
+          </div>
+          <div class="form-group">
+            <label for="languages">Languages You Interpret</label>
+            <select id="languages" multiple required size="8">
+              <option value="Spanish">Spanish</option>
+              <option value="French">French</option>
+              <option value="Mandarin">Mandarin</option>
+              <option value="Arabic">Arabic</option>
+              <option value="Persian">Persian</option>
+              <option value="Russian">Russian</option>
+              <option value="German">German</option>
+              <option value="Italian">Italian</option>
+              <option value="Portuguese">Portuguese</option>
+              <option value="Japanese">Japanese</option>
+              <option value="Korean">Korean</option>
+              <option value="Vietnamese">Vietnamese</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Urdu">Urdu</option>
+            </select>
+            <small>Hold Ctrl/Cmd to select multiple languages</small>
+          </div>
+          <button type="submit" class="btn-primary">Login & Go Online</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardScreen" class="screen">
+      <header class="dashboard-header">
+        <div class="header-left">
+          <h2>🎤 <span id="displayInterpreterName"></span></h2>
+          <span class="status-badge available" id="statusBadge">Available</span>
+        </div>
+        <div class="header-right">
+          <button id="toggleStatusBtn" class="btn-secondary">Set Busy</button>
+          <button id="logoutBtn" class="btn-secondary">Logout</button>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="interpreter-stats">
+          <div class="stat-card">
+            <h3>Calls Today</h3>
+            <p id="callsToday">0</p>
+          </div>
+          <div class="stat-card">
+            <h3>Total Minutes</h3>
+            <p id="totalMinutes">0</p>
+          </div>
+          <div class="stat-card">
+            <h3>Languages</h3>
+            <p id="languageCount">0</p>
+          </div>
+        </div>
+
+        <div class="recent-calls">
+          <h3>Recent Calls</h3>
+          <div id="recentCallsList">
+            <p class="empty-state">No calls yet</p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Incoming Call Overlay -->
+    <div id="incomingCallOverlay" class="overlay incoming-call">
+      <div class="incoming-call-container">
+        <div class="call-animation">
+          <div class="pulse-ring"></div>
+          <div class="phone-icon">📞</div>
+        </div>
+        <h2>Incoming Call!</h2>
+        <div class="call-details">
+          <p class="hospital-name" id="incomingHospitalName">General Hospital</p>
+          <p class="language-info">
+            <span id="incomingLanguage">Spanish</span> • 
+            <span id="incomingCallType">Video Call</span>
+          </p>
+          <p class="timestamp" id="incomingTimestamp"></p>
+        </div>
+        <div class="call-actions">
+          <button id="acceptCallBtn" class="btn-success btn-large">
+            ✓ Accept Call
+          </button>
+          <button id="declineCallBtn" class="btn-danger btn-large">
+            ✕ Decline
+          </button>
+        </div>
+      </div>
+      <audio id="ringtone" loop>
+        <source src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=" />
+      </audio>
+    </div>
+
+    <!-- Active Call Overlay -->
+    <div id="callOverlay" class="overlay">
+      <div class="call-container">
+        <div class="call-header">
+          <div class="call-info">
+            <h3 id="callStatus">Connected</h3>
+            <p id="callDetails"></p>
+          </div>
+          <button id="endCallBtn" class="btn-danger">
+            📞 End Call
+          </button>
+        </div>
+
+        <div class="video-grid" id="videoGrid">
+          <!-- Self view -->
+          <div class="video-panel self-view">
+            <div class="video-label">You</div>
+            <video id="localVideo" autoplay muted playsinline></video>
+            <div class="video-controls">
+              <button id="toggleVideoBtn" class="control-btn">📹</button>
+              <button id="toggleAudioBtn" class="control-btn">🎤</button>
+            </div>
+          </div>
+
+          <!-- Remote view (hospital) -->
+          <div class="video-panel remote-view">
+            <div class="video-label" id="remoteLabel">Hospital</div>
+            <video id="remoteVideo" autoplay playsinline></video>
+            <div class="waiting-indicator" id="waitingIndicator">
+              <div class="spinner"></div>
+              <p>Connecting...</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="call-timer" id="callTimer">00:00</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="interpreter.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PersianConnect - Hospital Portal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen active">
+      <div class="login-container">
+        <div class="logo">
+          <h1>🏥 PersianConnect</h1>
+          <p>Enterprise Interpreting Platform</p>
+        </div>
+        <form id="hospitalLoginForm">
+          <div class="form-group">
+            <label for="hospitalName">Hospital Name</label>
+            <input type="text" id="hospitalName" required placeholder="Enter hospital name">
+          </div>
+          <div class="form-group">
+            <label for="department">Department</label>
+            <select id="department" required>
+              <option value="">Select Department</option>
+              <option value="Emergency">Emergency</option>
+              <option value="ICU">ICU</option>
+              <option value="Surgery">Surgery</option>
+              <option value="Outpatient">Outpatient</option>
+              <option value="Pediatrics">Pediatrics</option>
+              <option value="Maternity">Maternity</option>
+              <option value="Psychiatry">Psychiatry</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-primary">Login</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboardScreen" class="screen">
+      <header class="dashboard-header">
+        <div class="header-left">
+          <h2>🏥 <span id="displayHospitalName"></span></h2>
+          <span class="department-badge" id="displayDepartment"></span>
+        </div>
+        <button id="logoutBtn" class="btn-secondary">Logout</button>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="request-form">
+          <h3>Request an Interpreter</h3>
+          <form id="interpreterRequestForm">
+            <div class="form-group">
+              <label for="languageSelect">Select Language</label>
+              <select id="languageSelect" required>
+                <option value="">Choose a language...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Call Type</label>
+              <div class="call-type-selector">
+                <label class="radio-card">
+                  <input type="radio" name="callType" value="video" checked>
+                  <div class="card-content">
+                    <span class="icon">📹</span>
+                    <span>Video Call</span>
+                  </div>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="callType" value="audio">
+                  <div class="card-content">
+                    <span class="icon">🎤</span>
+                    <span>Audio Only</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary btn-large">
+              🔍 Find Interpreter
+            </button>
+          </form>
+        </div>
+
+        <div id="statusMessage" class="status-message"></div>
+      </main>
+    </div>
+
+    <!-- Call Overlay -->
+    <div id="callOverlay" class="overlay">
+      <div class="call-container">
+        <div class="call-header">
+          <div class="call-info">
+            <h3 id="callStatus">Connecting to interpreter...</h3>
+            <p id="callDetails"></p>
+          </div>
+          <button id="endCallBtn" class="btn-danger">
+            📞 End Call
+          </button>
+        </div>
+
+        <div class="video-grid" id="videoGrid">
+          <!-- Self view -->
+          <div class="video-panel self-view">
+            <div class="video-label">You</div>
+            <video id="localVideo" autoplay muted playsinline></video>
+            <div class="video-controls">
+              <button id="toggleVideoBtn" class="control-btn">📹</button>
+              <button id="toggleAudioBtn" class="control-btn">🎤</button>
+            </div>
+          </div>
+
+          <!-- Remote view (interpreter) -->
+          <div class="video-panel remote-view">
+            <div class="video-label" id="remoteLabel">Interpreter</div>
+            <video id="remoteVideo" autoplay playsinline></video>
+            <div class="waiting-indicator" id="waitingIndicator">
+              <div class="spinner"></div>
+              <p>Waiting for interpreter to join...</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="call-timer" id="callTimer">00:00</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="hospital.js"></script>
+</body>
+</html>
