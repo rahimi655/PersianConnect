@@ -75,7 +75,7 @@ npm test   # node --test, 14 tests, no dependencies
 
 ## About
 
-PersianConnect is maintained by [Abdul Ghafor Rahimi](https://github.com/rahimi655) in Houston, Texas, to serve Persian-speaking (Farsi/Dari) users who are underserved by mainstream tooling. Issues and pull requests are welcome — please open an issue before large changes.
+PersianConnect is maintained by [Rahimi655](https://github.com/rahimi655), to serve Persian-speaking (Farsi/Dari) users who are underserved by mainstream tooling. Issues and pull requests are welcome — please open an issue before large changes.
 
 ## License
 
