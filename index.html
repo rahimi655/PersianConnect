@@ -1,48 +1,86 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PersianConnect</title>
-  <meta name="description" content="Open-source tools and resources connecting Persian-speaking communities.">
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #0B1220;
-      color: #E6EDF3;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-      line-height: 1.6;
-      padding: 2rem 1.25rem;
-    }
-    main { max-width: 42rem; text-align: center; }
-    h1 { font-size: clamp(2.25rem, 6vw, 3.5rem); margin: 0 0 1rem; letter-spacing: -0.02em; }
-    .tagline { font-size: clamp(1.1rem, 2.5vw, 1.35rem); color: #C9D4E3; margin: 0 0 1.5rem; }
-    p { color: #A8B6C8; margin: 0 0 2rem; }
-    nav { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
-    a {
-      color: #E6EDF3;
-      text-decoration: none;
-      border: 1px solid #2A3A55;
-      border-radius: 0.5rem;
-      padding: 0.65rem 1.25rem;
-    }
-    a:hover, a:focus { border-color: #58A6FF; color: #58A6FF; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PersianConnect — ابزار متن فارسی</title>
+<meta name="description" content="Zero-dependency Persian (Farsi/Dari) text utilities: digit conversion, normalization, ZWNJ fixing, Jalali dates, number-to-words.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background:#0B1220; color:#E6EDF3; line-height:1.8; }
+  main { max-width:760px; margin:0 auto; padding:2.5rem 1.25rem 4rem; }
+  h1 { font-size:2.2rem; margin:0 0 .25rem; }
+  .tag { color:#8B98A9; margin:0 0 2rem; }
+  label { display:block; font-weight:600; margin:1.4rem 0 .4rem; }
+  textarea, input { width:100%; padding:.7rem .9rem; border:1px solid #26324A; border-radius:10px; background:#101A2E; color:#E6EDF3; font:inherit; }
+  .out { background:#0E2A38; border:1px solid #164E63; border-radius:10px; padding:.7rem .9rem; min-height:3rem; word-break:break-word; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  @media (max-width:560px){ .grid{grid-template-columns:1fr;} }
+  a { color:#22D3EE; }
+  footer { margin-top:3rem; color:#8B98A9; font-size:.9rem; }
+  .ltr { direction:ltr; text-align:left; }
+</style>
 </head>
 <body>
-  <main>
-    <h1>PersianConnect</h1>
-    <p class="tagline">Open-source tools and resources connecting Persian-speaking communities.</p>
-    <p>PersianConnect is an open-source project aimed at serving Persian (Farsi/Dari) speakers who are underserved by mainstream tooling. It is in early development, and contributions and feedback are welcome.</p>
-    <nav>
-      <a href="https://github.com/rahimi655/PersianConnect">GitHub repository</a>
-      <a href="https://github.com/rahimi655/PersianConnect/issues">Issues</a>
-    </nav>
-  </main>
+<main>
+  <h1>PersianConnect</h1>
+  <p class="tag">ابزار متن فارسی — بدون هیچ وابستگی. تبدیل ارقام، یکدست‌سازی حروف عربی، اصلاح نیم‌فاصله، تاریخ جلالی و تبدیل عدد به حروف.</p>
+
+  <label for="text">متن را اینجا بنویسید یا بچسبانيد:</label>
+  <textarea id="text" rows="3">يك كتاب خوب دارم و مي خواهم 1234 صفحه آن را در سال 2026 بخوانم</textarea>
+
+  <label>متن یکدست‌شده (حروف عربی ← فارسی، اصلاح نیم‌فاصله، ارقام فارسی):</label>
+  <div class="out" id="normalized"></div>
+
+  <div class="grid">
+    <div>
+      <label for="num">عدد:</label>
+      <input id="num" type="text" inputmode="numeric" value="1234567">
+      <label>به حروف:</label>
+      <div class="out" id="words"></div>
+      <label>قالب‌بندی‌شده:</label>
+      <div class="out" id="formatted"></div>
+    </div>
+    <div>
+      <label for="date">تاریخ میلادی:</label>
+      <input id="date" type="date" class="ltr">
+      <label>تاریخ جلالی:</label>
+      <div class="out" id="jalali"></div>
+      <label>نشانی اینترنتی (slug):</label>
+      <div class="out" id="slug"></div>
+    </div>
+  </div>
+
+  <footer>
+    کتابخانهٔ متن‌باز با مجوز MIT —
+    <a href="https://github.com/rahimi655/PersianConnect">کد منبع در گیت‌هاب</a> ·
+    <a href="https://github.com/rahimi655/PersianConnect/issues">گزارش مشکل</a>
+  </footer>
+</main>
+<script type="module">
+  import { normalizePersian, fixZwnj, toPersianDigits, numberToWordsFa,
+           formatNumberFa, formatJalali, slugifyFa } from "./persian-connect.js";
+
+  const $ = (id) => document.getElementById(id);
+  const text = $("text"), num = $("num"), date = $("date");
+  date.value = new Date().toISOString().slice(0, 10);
+
+  function render() {
+    $("normalized").textContent = toPersianDigits(fixZwnj(normalizePersian(text.value)));
+    $("slug").textContent = slugifyFa(text.value) || "—";
+    const n = Number(num.value.replace(/[^\d.-]/g, ""));
+    try {
+      $("words").textContent = Number.isInteger(n) ? numberToWordsFa(n) : "عدد صحیح وارد کنید";
+      $("formatted").textContent = Number.isFinite(n) ? formatNumberFa(n) : "—";
+    } catch { $("words").textContent = "—"; $("formatted").textContent = "—"; }
+    if (date.value) {
+      const [y, m, d] = date.value.split("-").map(Number);
+      $("jalali").textContent = formatJalali(y, m, d);
+    }
+  }
+  for (const el of [text, num, date]) el.addEventListener("input", render);
+  render();
+</script>
 </body>
 </html>
