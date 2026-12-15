@@ -254,3 +254,81 @@ export function slugifyFa(input) {
     .replace(/^-|-$/g, "")
     .toLowerCase();
 }
+
+/* ------------------------------------------------------------------ */
+/* Iranian identifiers, phone numbers, money, and text cleanup        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Validate an Iranian national code (کد ملی): 10 digits, last digit is a
+ * checksum of the first nine. Accepts Persian digits and separators.
+ * validateNationalCode("0499370899") -> true
+ */
+export function validateNationalCode(input) {
+  const digits = toLatinDigits(String(input)).replace(/\D/g, "");
+  if (!/^\d{10}$/.test(digits)) return false;
+  if (/^(\d)\1{9}$/.test(digits)) return false; // 0000000000 etc. are invalid
+  let sum = 0;
+  for (let i = 0; i < 9; i++) sum += Number(digits[i]) * (10 - i);
+  const remainder = sum % 11;
+  const check = Number(digits[9]);
+  return remainder < 2 ? check === remainder : check === 11 - remainder;
+}
+
+/**
+ * Validate an Iranian Sheba (IBAN, شماره شبا): "IR" + 24 digits, mod-97 = 1.
+ * Accepts Persian digits and spaces.
+ */
+export function validateSheba(input) {
+  const s = toLatinDigits(String(input)).replace(/[\s-]/g, "").toUpperCase();
+  if (!/^IR\d{24}$/.test(s)) return false;
+  const rearranged = s.slice(4) + s.slice(0, 4);
+  let remainder = 0;
+  for (const ch of rearranged) {
+    const value = ch >= "A" && ch <= "Z" ? String(ch.charCodeAt(0) - 55) : ch;
+    for (const d of value) remainder = (remainder * 10 + Number(d)) % 97;
+  }
+  return remainder === 1;
+}
+
+/** Group a Sheba/IBAN in blocks of four: "IR12 3456 ..." */
+export function formatSheba(input) {
+  const s = toLatinDigits(String(input)).replace(/[\s-]/g, "").toUpperCase();
+  return s.replace(/(.{4})/g, "$1 ").trim();
+}
+
+/**
+ * Normalize an Iranian mobile number to international format.
+ * "0912 345 6789" / "+989123456789" / "۹۱۲۳۴۵۶۷۸۹" -> "+989123456789".
+ * Returns null if it is not a recognizable Iranian mobile number.
+ */
+export function normalizePhoneFa(input) {
+  let digits = toLatinDigits(String(input)).replace(/\D/g, "");
+  if (digits.startsWith("0098")) digits = digits.slice(4);
+  else if (digits.startsWith("98") && digits.length === 12) digits = digits.slice(2);
+  else if (digits.startsWith("0")) digits = digits.slice(1);
+  return /^9\d{9}$/.test(digits) ? "+98" + digits : null;
+}
+
+/**
+ * Spell a money amount in Persian words with its unit, the way it is
+ * written on checks and contracts:
+ * moneyToWordsFa(1250000) -> "یک میلیون و دویست و پنجاه هزار تومان"
+ */
+export function moneyToWordsFa(amount, unit = "تومان") {
+  return `${numberToWordsFa(amount)} ${unit}`;
+}
+
+/**
+ * Clean up Persian text pasted from PDFs/Word: normalize variants, fix
+ * ZWNJ, collapse repeated spaces, remove space before punctuation and
+ * ensure one after it, convert straight quotes to «».
+ */
+export function cleanPersianText(input) {
+  return fixZwnj(normalizePersian(input))
+    .replace(/[ \t]+/g, " ")
+    .replace(/\s+([.,!?؟،؛:])/g, "$1")
+    .replace(/([.,!?؟،؛:])(?=\S)/g, "$1 ")
+    .replace(/"([^"]*)"/g, "«$1»")
+    .trim();
+}

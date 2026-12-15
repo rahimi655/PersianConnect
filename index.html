@@ -47,10 +47,22 @@
       <input id="date" type="date" class="ltr">
       <label>تاریخ جلالی:</label>
       <div class="out" id="jalali"></div>
+      <label for="jdate">تاریخ جلالی (سال/ماه/روز):</label>
+      <input id="jdate" type="text" class="ltr" placeholder="1405/01/01">
+      <label>تاریخ میلادی:</label>
+      <div class="out ltr" id="gregorian"></div>
       <label>نشانی اینترنتی (slug):</label>
       <div class="out" id="slug"></div>
     </div>
   </div>
+
+  <label for="code">کد ملی یا شماره شبا را بررسی کنید:</label>
+  <input id="code" type="text" class="ltr" placeholder="0499370899 / IR062960000000100324200001">
+  <div class="out" id="codeResult" style="margin-top:.6rem"></div>
+
+  <label for="phone">شماره موبایل:</label>
+  <input id="phone" type="text" class="ltr" placeholder="0912 345 6789">
+  <div class="out ltr" id="phoneResult" style="margin-top:.6rem"></div>
 
   <footer>
     کتابخانهٔ متن‌باز با مجوز MIT —
@@ -60,10 +72,10 @@
 </main>
 <script type="module">
   import { normalizePersian, fixZwnj, toPersianDigits, numberToWordsFa,
-           formatNumberFa, formatJalali, slugifyFa } from "./persian-connect.js";
+           formatNumberFa, formatJalali, slugifyFa, toGregorian, toLatinDigits, validateNationalCode, validateSheba, normalizePhoneFa, moneyToWordsFa } from "./persian-connect.js";
 
   const $ = (id) => document.getElementById(id);
-  const text = $("text"), num = $("num"), date = $("date");
+  const text = $("text"), num = $("num"), date = $("date"), jdate = $("jdate");
   date.value = new Date().toISOString().slice(0, 10);
 
   function render() {
@@ -71,15 +83,30 @@
     $("slug").textContent = slugifyFa(text.value) || "—";
     const n = Number(num.value.replace(/[^\d.-]/g, ""));
     try {
-      $("words").textContent = Number.isInteger(n) ? numberToWordsFa(n) : "عدد صحیح وارد کنید";
+      $("words").textContent = Number.isInteger(n) ? moneyToWordsFa(n) : "عدد صحیح وارد کنید";
       $("formatted").textContent = Number.isFinite(n) ? formatNumberFa(n) : "—";
     } catch { $("words").textContent = "—"; $("formatted").textContent = "—"; }
+    const parts = toLatinDigits(jdate.value).split(/[/\-]/).map(Number);
+    if (parts.length === 3 && parts.every((p) => Number.isInteger(p) && p > 0)) {
+      const g = toGregorian(parts[0], parts[1], parts[2]);
+      $("gregorian").textContent = `${g.gy}-${String(g.gm).padStart(2,"0")}-${String(g.gd).padStart(2,"0")}`;
+    } else $("gregorian").textContent = "—";
     if (date.value) {
       const [y, m, d] = date.value.split("-").map(Number);
       $("jalali").textContent = formatJalali(y, m, d);
     }
   }
-  for (const el of [text, num, date]) el.addEventListener("input", render);
+  const code = $("code"), phone = $("phone");
+  function renderIds() {
+    const v = code.value.trim();
+    $("codeResult").textContent = !v ? "—" :
+      validateNationalCode(v) ? "✅ کد ملی معتبر است" :
+      validateSheba(v) ? "✅ شماره شبا معتبر است" : "❌ معتبر نیست";
+    const p = normalizePhoneFa(phone.value);
+    $("phoneResult").textContent = phone.value.trim() ? (p || "شماره موبایل معتبر نیست") : "—";
+  }
+  for (const el of [text, num, date, jdate]) el.addEventListener("input", render);
+  for (const el of [code, phone]) el.addEventListener("input", renderIds);
   render();
 </script>
 </body>

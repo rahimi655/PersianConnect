@@ -59,13 +59,18 @@ textDirection("سلام");                   // "rtl"
 | `isJalaliLeapYear(jy)` | Jalali leap-year check |
 | `formatJalali(gy, gm, gd)` | `"۱ فروردین ۱۴۰۵"` style date |
 | `slugifyFa(str)` | URL slug that keeps Persian letters |
+| `validateNationalCode(str)` | Iranian national code (کد ملی) checksum validation |
+| `validateSheba(str)` / `formatSheba(str)` | Iranian IBAN (شماره شبا) mod-97 validation and grouping |
+| `normalizePhoneFa(str)` | Iranian mobile → `+98…` international format (or `null`) |
+| `moneyToWordsFa(n, unit?)` | Amount in Persian words with unit, for checks/contracts |
+| `cleanPersianText(str)` | Full cleanup of pasted Persian text: variants, ZWNJ, spacing, «quotes» |
 
 Jalali conversion uses the arithmetic Birashk algorithm (33-year leap cycles) and is verified by round-trip tests across two centuries.
 
 ## Tests
 
 ```bash
-npm test   # node --test, 10 tests, no dependencies
+npm test   # node --test, 14 tests, no dependencies
 ```
 
 ## About

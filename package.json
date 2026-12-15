@@ -1,14 +1,29 @@
 {
   "name": "persian-connect",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Zero-dependency Persian (Farsi/Dari) text utilities: digit conversion, Arabic-variant normalization, ZWNJ fixing, Jalali calendar conversion, number-to-words, and slugs.",
   "type": "module",
   "main": "persian-connect.js",
   "exports": "./persian-connect.js",
-  "scripts": { "test": "node --test" },
-  "keywords": ["persian", "farsi", "dari", "jalali", "zwnj", "rtl", "i18n"],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "persian",
+    "farsi",
+    "dari",
+    "jalali",
+    "zwnj",
+    "rtl",
+    "i18n"
+  ],
   "license": "MIT",
   "author": "Abdul Ghafor Rahimi",
-  "repository": { "type": "git", "url": "https://github.com/rahimi655/PersianConnect.git" },
-  "engines": { "node": ">=18" }
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rahimi655/PersianConnect.git"
+  },
+  "engines": {
+    "node": ">=18"
+  }
 }

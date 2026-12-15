@@ -75,3 +75,35 @@ test("formatJalali and slugifyFa", () => {
   assert.equal(slugifyFa("سلام دنیا!"), "سلام-دنیا");
   assert.equal(slugifyFa("يك كتاب خوب"), "یک-کتاب-خوب");
 });
+
+import {
+  validateNationalCode, validateSheba, formatSheba,
+  normalizePhoneFa, moneyToWordsFa, cleanPersianText,
+} from "./persian-connect.js";
+
+test("validateNationalCode checksum", () => {
+  assert.equal(validateNationalCode("0499370899"), true);
+  assert.equal(validateNationalCode("۰۴۹۹۳۷۰۸۹۹"), true);
+  assert.equal(validateNationalCode("0499370898"), false);
+  assert.equal(validateNationalCode("1111111111"), false);
+  assert.equal(validateNationalCode("123"), false);
+});
+
+test("validateSheba mod-97", () => {
+  assert.equal(validateSheba("IR062960000000100324200001"), true);
+  assert.equal(validateSheba("IR06 2960 0000 0010 0324 2000 01"), true);
+  assert.equal(validateSheba("IR072960000000100324200001"), false);
+  assert.equal(formatSheba("IR062960000000100324200001"), "IR06 2960 0000 0010 0324 2000 01");
+});
+
+test("normalizePhoneFa", () => {
+  assert.equal(normalizePhoneFa("0912 345 6789"), "+989123456789");
+  assert.equal(normalizePhoneFa("+98 912 345 6789"), "+989123456789");
+  assert.equal(normalizePhoneFa("۹۱۲۳۴۵۶۷۸۹"), "+989123456789");
+  assert.equal(normalizePhoneFa("02112345678"), null); // landline, not mobile
+});
+
+test("moneyToWordsFa and cleanPersianText", () => {
+  assert.equal(moneyToWordsFa(1250000), "یک میلیون و دویست و پنجاه هزار تومان");
+  assert.equal(cleanPersianText('سلام   دنيا ! "خوبي" ؟'), "سلام دنیا! «خوبی»؟");
+});
